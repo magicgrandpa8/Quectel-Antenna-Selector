@@ -1,7 +1,7 @@
 # Quectel 天線選型 PWA / Quectel Antenna Selector PWA
 
-目前版本：**v3.28.0**<br>
-Current version: **v3.28.0**
+目前版本：**v3.28.1**<br>
+Current version: **v3.28.1**
 
 資料來源：`Quectel_Antenna_Product_and_TELEC_Certification_*.xlsx`（單一 Excel）  
 Data source: `Quectel_Antenna_Product_and_TELEC_Certification_*.xlsx` (single Excel workbook)

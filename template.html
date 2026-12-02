@@ -1073,7 +1073,7 @@ const I18N = {
     update: '更新至最新版本', updateAria: '清除快取並重新載入最新版本', updating: '正在清除快取並重新載入…',
     newVersion: '伺服器有新版本 v{v}，按「更新至最新版本」套用',
     verAria: '版本資訊',
-    mTitle: '天線選型', mSub: "篩選找尋適合的天線 ; 移遠天線Agent進行對話討論 ; 設計指導互動說明", designGuide: "設計指導",
+    mTitle: '天線選型', mSub: "篩選找尋適合的天線 ; 移遠天線Agent進行對話討論 ; 設計指導互動說明", designGuide: "設計指導", designGuideUnavailable: "目前無法載入設計指導，請確認網路連線後再試。",
    
     tabAnt: '天線', tabCable: '線材與接頭', cTitle: '線材與接頭', cSub: '依接頭、線材與線長找出合適的 RF 線材與接頭',
     countOfC: '/ {n} 項線材與接頭', emptyTC: '沒有符合所有條件的線材或接頭',
@@ -1147,7 +1147,7 @@ const I18N = {
     update: 'Update latest version', updateAria: 'Clear cache and reload the latest version', updating: 'Clearing cache and reloading…',
     newVersion: 'Version v{v} is available. Press "Update latest version" to apply.',
     verAria: 'Version info',
-    mTitle: 'Antenna Selection', mSub: "Find suitable antennas with filters. Discuss your needs with Quectel Antenna Agent. Explore antenna design with interactive guidance.", designGuide: "Design Guidance",
+    mTitle: 'Antenna Selection', mSub: "Find suitable antennas with filters. Discuss your needs with Quectel Antenna Agent. Explore antenna design with interactive guidance.", designGuide: "Design Guidance", designGuideUnavailable: "Could not load Design Guidance. Check your connection and try again.",
    
     tabAnt: 'Antennas', tabCable: 'Cables & connectors', cTitle: 'Cables & connectors', cSub: 'Find RF cable assemblies and connectors by connector, cable type and length',
     countOfC: '/ {n} cables & connectors', emptyTC: 'No cable or connector matches all conditions',
@@ -1220,7 +1220,7 @@ const I18N = {
     update: '最新版に更新', updateAria: 'キャッシュを削除して最新版を再読み込み', updating: 'キャッシュを削除して再読み込みしています…',
     newVersion: '新しいバージョン v{v} があります。「最新版に更新」を押して適用してください。',
     verAria: 'バージョン情報',
-    mTitle: 'アンテナ選定', mSub: "絞り込みで適したアンテナを探し、Quectel アンテナ Agent に相談できます。設計ガイドではインタラクティブな解説を確認できます。", designGuide: "設計ガイド",
+    mTitle: 'アンテナ選定', mSub: "絞り込みで適したアンテナを探し、Quectel アンテナ Agent に相談できます。設計ガイドではインタラクティブな解説を確認できます。", designGuide: "設計ガイド", designGuideUnavailable: "設計ガイドを読み込めません。接続を確認して再試行してください。",
    
     tabAnt: 'アンテナ', tabCable: 'ケーブル・コネクタ', cTitle: 'ケーブル・コネクタ', cSub: 'コネクタ・ケーブル種類・長さで RF ケーブルとコネクタを探す',
     countOfC: '/ {n} 件のケーブル・コネクタ', emptyTC: 'すべての条件に一致するケーブル・コネクタはありません',
@@ -1292,7 +1292,7 @@ const I18N = {
     update: '최신 버전으로 업데이트', updateAria: '캐시를 지우고 최신 버전을 다시 불러오기', updating: '캐시를 지우고 다시 불러오는 중…',
     newVersion: '새 버전 v{v}을(를) 사용할 수 있습니다. "최신 버전으로 업데이트"을 눌러 적용하세요.',
     verAria: '버전 정보',
-    mTitle: '안테나 선정', mSub: "필터로 적합한 안테나를 찾고 Quectel 안테나 Agent와 상담할 수 있습니다. 설계 가이드에서 인터랙티브 설명을 확인하세요.", designGuide: "설계 가이드",
+    mTitle: '안테나 선정', mSub: "필터로 적합한 안테나를 찾고 Quectel 안테나 Agent와 상담할 수 있습니다. 설계 가이드에서 인터랙티브 설명을 확인하세요.", designGuide: "설계 가이드", designGuideUnavailable: "설계 가이드를 불러올 수 없습니다. 연결을 확인한 후 다시 시도하세요.",
    
     tabAnt: '안테나', tabCable: '케이블·커넥터', cTitle: '케이블·커넥터', cSub: '커넥터, 케이블 종류, 길이로 RF 케이블과 커넥터를 찾습니다',
     countOfC: '/ {n}개 케이블·커넥터', emptyTC: '모든 조건에 맞는 케이블 또는 커넥터가 없습니다',
@@ -3112,12 +3112,25 @@ if (MODE === 'app') {
   window.addEventListener('message', (e) => {
     if (e.origin === location.origin && e.data?.type === 'guide-ready') $('guidePrint').disabled = false;
   });
-  $('designGuideBtn').addEventListener('click', () => {
-    $('designGuideFrame').src = './design-guidance/index.html';
-    $('designGuideDialog').showModal();
+  $('designGuideBtn').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const guide = new URL('./design-guidance/index.html', document.baseURI);
+    button.disabled = true;
+    try {
+      // Fetch the document as an asset so older workers do not replace it with the App shell.
+      const response = await fetch(guide);
+      if (!response.ok) throw new Error('Design guide unavailable');
+      const html = await response.text();
+      $('designGuideFrame').srcdoc = html.replace('<head>', `<head><base href="${esc(guide.href)}">`);
+      $('designGuideDialog').showModal();
+    } catch {
+      toast(t('designGuideUnavailable'), 3500);
+    } finally {
+      button.disabled = false;
+    }
   });
   $('designGuideDialog').addEventListener('close', () => {
-    $('designGuideFrame').removeAttribute('src');
+    $('designGuideFrame').removeAttribute('srcdoc');
   });
   $('guideBtn').addEventListener('click', openGuide);
   $('guideClose').addEventListener('click', closeGuide);
