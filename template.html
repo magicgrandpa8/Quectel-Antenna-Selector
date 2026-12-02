@@ -124,8 +124,9 @@ img { max-width: 100%; }
   font-size: 13.5px; font-weight: 600; text-decoration: none; white-space: nowrap;
 }
 .agent-btn:hover { background: var(--accent); color: var(--accent-ink); }
-html.offline .agent-btn { opacity: .55; }
+html.offline #agentBtn { opacity: .55; }
 .spectrum-head h1 { font-size: 22px; line-height: 1.25; margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+#specSub { flex-basis: 100%; }
 .spectrum-head p { margin: 0; color: var(--muted); font-size: 13px; }
 
 /* ======================================================================
@@ -332,7 +333,7 @@ dialog.guide-dlg::backdrop { background: rgba(10, 18, 24, .5); }
   background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--rule); }
 .guide-bar h2 { margin: 0 auto 0 0; font-size: 16px; }
 .guide-bar button:disabled { opacity: .5; cursor: progress; }
-#guideFrame { flex: 1; width: 100%; border: 0; background: #E7E2D8; }
+#guideFrame, #designGuideFrame { flex: 1; width: 100%; border: 0; background: #E7E2D8; }
 .tool-btn.lang { padding: 0 0 0 10px; position: relative; }
 .tool-btn.lang select {
   appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: inherit;
@@ -937,6 +938,7 @@ html.embed .lg-wallpaper i { animation: none !important; }
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>
       <span data-i18n="agent"></span>
     </a>
+    <button class="agent-btn" id="designGuideBtn" type="button" data-i18n="designGuide"></button>
     <p id="specSub"></p>
   </div>
 </section>
@@ -999,6 +1001,13 @@ html.embed .lg-wallpaper i { animation: none !important; }
     <button type="button" class="icon-btn" id="guideClose"></button>
   </div>
   <iframe id="guideFrame" title=""></iframe>
+</dialog>
+<dialog class="guide-dlg" id="designGuideDialog" aria-labelledby="designGuideTitle">
+  <div class="guide-bar">
+    <h2 id="designGuideTitle" data-i18n="designGuide"></h2>
+    <form method="dialog"><button type="submit" class="icon-btn" data-i18n="close"></button></form>
+  </div>
+  <iframe id="designGuideFrame" title="Antenna Design Guidance"></iframe>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
@@ -1064,7 +1073,7 @@ const I18N = {
     update: '更新至最新版本', updateAria: '清除快取並重新載入最新版本', updating: '正在清除快取並重新載入…',
     newVersion: '伺服器有新版本 v{v}，按「更新至最新版本」套用',
     verAria: '版本資訊',
-    mTitle: '天線選型', mSub: '用篩選條件找出合適的天線，或直接向移遠天線Agent說明您的需求',
+    mTitle: '天線選型', mSub: "篩選找尋適合的天線 ; 移遠天線Agent進行對話討論 ; 設計指導互動說明", designGuide: "設計指導",
    
     tabAnt: '天線', tabCable: '線材與接頭', cTitle: '線材與接頭', cSub: '依接頭、線材與線長找出合適的 RF 線材與接頭',
     countOfC: '/ {n} 項線材與接頭', emptyTC: '沒有符合所有條件的線材或接頭',
@@ -1138,7 +1147,7 @@ const I18N = {
     update: 'Update latest version', updateAria: 'Clear cache and reload the latest version', updating: 'Clearing cache and reloading…',
     newVersion: 'Version v{v} is available. Press "Update latest version" to apply.',
     verAria: 'Version info',
-    mTitle: 'Antenna Selection', mSub: 'Use the filters to find the right antenna, or describe what you need to Quectel Antenna Agent.',
+    mTitle: 'Antenna Selection', mSub: "Find suitable antennas with filters. Discuss your needs with Quectel Antenna Agent. Explore antenna design with interactive guidance.", designGuide: "Design Guidance",
    
     tabAnt: 'Antennas', tabCable: 'Cables & connectors', cTitle: 'Cables & connectors', cSub: 'Find RF cable assemblies and connectors by connector, cable type and length',
     countOfC: '/ {n} cables & connectors', emptyTC: 'No cable or connector matches all conditions',
@@ -1211,7 +1220,7 @@ const I18N = {
     update: '最新版に更新', updateAria: 'キャッシュを削除して最新版を再読み込み', updating: 'キャッシュを削除して再読み込みしています…',
     newVersion: '新しいバージョン v{v} があります。「最新版に更新」を押して適用してください。',
     verAria: 'バージョン情報',
-    mTitle: 'アンテナ選定', mSub: '絞り込み条件で最適なアンテナを探すか、Quectel アンテナ Agent にご要望をお伝えください。',
+    mTitle: 'アンテナ選定', mSub: "絞り込みで適したアンテナを探し、Quectel アンテナ Agent に相談できます。設計ガイドではインタラクティブな解説を確認できます。", designGuide: "設計ガイド",
    
     tabAnt: 'アンテナ', tabCable: 'ケーブル・コネクタ', cTitle: 'ケーブル・コネクタ', cSub: 'コネクタ・ケーブル種類・長さで RF ケーブルとコネクタを探す',
     countOfC: '/ {n} 件のケーブル・コネクタ', emptyTC: 'すべての条件に一致するケーブル・コネクタはありません',
@@ -1283,7 +1292,7 @@ const I18N = {
     update: '최신 버전으로 업데이트', updateAria: '캐시를 지우고 최신 버전을 다시 불러오기', updating: '캐시를 지우고 다시 불러오는 중…',
     newVersion: '새 버전 v{v}을(를) 사용할 수 있습니다. "최신 버전으로 업데이트"을 눌러 적용하세요.',
     verAria: '버전 정보',
-    mTitle: '안테나 선정', mSub: '필터로 알맞은 안테나를 찾거나, Quectel 안테나 Agent에게 필요한 내용을 알려 주세요.',
+    mTitle: '안테나 선정', mSub: "필터로 적합한 안테나를 찾고 Quectel 안테나 Agent와 상담할 수 있습니다. 설계 가이드에서 인터랙티브 설명을 확인하세요.", designGuide: "설계 가이드",
    
     tabAnt: '안테나', tabCable: '케이블·커넥터', cTitle: '케이블·커넥터', cSub: '커넥터, 케이블 종류, 길이로 RF 케이블과 커넥터를 찾습니다',
     countOfC: '/ {n}개 케이블·커넥터', emptyTC: '모든 조건에 맞는 케이블 또는 커넥터가 없습니다',
@@ -3102,6 +3111,13 @@ if (MODE === 'app') {
   $('agentBtn').addEventListener('click', (e) => { if (!navigator.onLine) { e.preventDefault(); toast(t('agentOffline'), 3000); } });
   window.addEventListener('message', (e) => {
     if (e.origin === location.origin && e.data?.type === 'guide-ready') $('guidePrint').disabled = false;
+  });
+  $('designGuideBtn').addEventListener('click', () => {
+    $('designGuideFrame').src = './design-guidance/index.html';
+    $('designGuideDialog').showModal();
+  });
+  $('designGuideDialog').addEventListener('close', () => {
+    $('designGuideFrame').removeAttribute('src');
   });
   $('guideBtn').addEventListener('click', openGuide);
   $('guideClose').addEventListener('click', closeGuide);

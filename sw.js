@@ -19,9 +19,13 @@
 /** 開啟 App 時等待網路的上限 (毫秒)；超過即改用快取，確保開啟速度 */
 const NAV_TIMEOUT_MS = 3500;
 
-const CACHE_VERSION = 'antenna-selector-v3.27.6';
+const CACHE_VERSION = 'antenna-selector-v3.28.0';
+
+const DESIGN_GUIDE = './design-guidance/index.html';
+const DESIGN_VIDEOS = ['./design-guidance/p1.mp4', './design-guidance/p2.mp4', './design-guidance/p3.mp4'];
 
 const APP_SHELL = [
+  DESIGN_GUIDE,
   './',
   './index.html',
   './manifest.webmanifest',
@@ -41,6 +45,7 @@ self.addEventListener('install', (event) => {
     // 放大檢視用照片 (photos.json，由 build_data.py 產生)：一併預先快取以便離線檢視；
     // 檔案不存在或下載失敗時不影響安裝
     try { await cache.add(new Request('./photos.json', { cache: 'reload' })); } catch { /* 忽略 */ }
+    try { await cache.addAll(DESIGN_VIDEOS); } catch { /* 教學影片可另行從網路載入 */ }
     await self.skipWaiting();
   })());
 });
@@ -75,6 +80,14 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req, { cache: 'no-store' }).catch(() => new Response('{}', { status: 503, headers: { 'Content-Type': 'application/json' } }))
     );
+    return;
+  }
+
+  if (url.pathname === new URL(DESIGN_GUIDE, self.registration.scope).pathname) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_VERSION);
+      return (await cache.match(DESIGN_GUIDE)) || await fetch(req);
+    })());
     return;
   }
 
